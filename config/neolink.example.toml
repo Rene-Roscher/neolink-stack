@@ -1,0 +1,10 @@
+bind = "0.0.0.0"
+bind_port = 4440
+
+[[cameras]]
+name = "hofplatz"
+username = "admin"
+password = "DEIN_PASSWORT_HIER"  # <-- Anpassen!
+uid = "X52700XXXXXXXXXX"
+stream = "mainStream"
+push_notifications = false

@@ -1,0 +1,57 @@
+## Telegram Notifications via frigate-notify
+## Docs: https://frigate-notify.0x2142.com/
+
+app:
+  mode: events
+
+frigate:
+  server: http://127.0.0.1:5000
+  public_url: https://YOUR_TAILSCALE_HOSTNAME  # or http://YOUR_LAN_IP:5000
+  ignoressl: false
+
+  startup_check:
+    attempts: 10
+    interval: 30
+
+  webapi:
+    enabled: false
+
+  mqtt:
+    enabled: true
+    server: 127.0.0.1
+    port: 1883
+    topic_prefix: frigate
+
+  cameras:
+    exclude:
+
+alerts:
+  general:
+    title: "Frigate Alert"
+    nosnap: allow
+    snap_bbox: true
+    snap_timestamp: true
+    notify_once: true
+    max_snap_retry: 15
+    recheck_delay: 3
+
+  zones:
+    unzoned: drop
+    allow:
+      - einfahrt
+      # add your zone names here
+    block:
+
+  labels:
+    min_score: 0
+    allow:
+      - person
+      - car
+      - motorcycle
+      - bicycle
+    block:
+
+  telegram:
+    enabled: true
+    token: "YOUR_BOT_TOKEN"       # from @BotFather
+    chatid: "YOUR_CHAT_ID"        # from @userinfobot

@@ -1,0 +1,84 @@
+mqtt:
+  enabled: true
+  host: 127.0.0.1
+  port: 1883
+  topic_prefix: frigate
+
+detectors:
+  onnx:
+    type: onnx
+    # device: CPU  # uncomment to force CPU detection (if GPU has issues)
+
+model:
+  model_type: yolo-generic
+  width: 320
+  height: 320
+  input_tensor: nchw
+  input_dtype: float
+  path: /config/model_cache/yolov9-t-320.onnx
+  labelmap_path: /labelmap/coco-80.txt
+
+# GPU H.265 decode - remove this block if you don't have an NVIDIA GPU
+ffmpeg:
+  hwaccel_args: preset-nvidia-h265
+
+go2rtc:
+  streams:
+    # change "hofplatz" to your camera name
+    hofplatz:
+      - rtsp://127.0.0.1:4441/stream
+      - "ffmpeg:hofplatz#video=h264"
+
+cameras:
+  hofplatz:
+    enabled: true
+    ffmpeg:
+      inputs:
+        - path: rtsp://127.0.0.1:4441/stream
+          input_args: preset-rtsp-restream
+          roles:
+            - record
+            - detect
+      output_args:
+        # GPU encoding (NVIDIA). Use libx264 for CPU fallback:
+        # record: -f segment -segment_time 10 -segment_format mp4 -reset_timestamps 1 -strftime 1 -c:v libx264 -preset ultrafast -crf 23 -c:a aac
+        record: -f segment -segment_time 10 -segment_format mp4 -reset_timestamps 1 -strftime 1 -c:v h264_nvenc -preset p1 -c:a aac
+    detect:
+      enabled: true
+      width: 1280
+      height: 720
+      fps: 5
+    objects:
+      track:
+        - person
+        - car
+        - motorcycle
+        - bicycle
+        - dog
+        - cat
+    record:
+      enabled: true
+      alerts:
+        retain:
+          days: 14
+          mode: motion
+      detections:
+        retain:
+          days: 14
+          mode: motion
+    snapshots:
+      enabled: true
+      timestamp: true
+      bounding_box: true
+      retain:
+        default: 7
+    # zones: define in Frigate UI (Settings > Masks & Zones)
+
+lpr:
+  enabled: true
+
+birdseye:
+  enabled: false
+
+logger:
+  default: info

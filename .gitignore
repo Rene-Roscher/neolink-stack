@@ -1,0 +1,30 @@
+# Binary
+neolink-proxy
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Go
+vendor/
+
+# Docker
+.docker/
+
+# Data (Recordings, DB, Models, Clips)
+data/
+
+# Config with secrets
+config/neolink.toml
+config/frigate.yml
+config/frigate-notify.yml
+
+# Neolink source (analysis only)
+neolink-src/
+
+# OS
+.DS_Store
+Thumbs.db
